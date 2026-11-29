@@ -17,20 +17,16 @@ namespace RetroGames.WebApi.Controllers
             _service = service;
         }
 
-
         // Busca uma plataforma pelo ID.
         [HttpGet("{id}")]
         public async Task<IActionResult> ListarPorId(int id)
         {
             var plataforma = await _service.BuscarPorIdAsync(id);
 
-            if (plataforma == null)
-                return NotFound();
-
             var response = new RetroGamesResponseApiModelT<ListarPlataformaResponseApiModel>
             {
                 ResponseCode = ResponseCodes.SUCCESS,
-                Data = plataforma.ParaResponse()
+                Data = plataforma!.ParaResponse()
             };
 
             return Ok(response);
@@ -48,6 +44,62 @@ namespace RetroGames.WebApi.Controllers
                 Data = plataformas
                     .Select(plataforma => plataforma.ParaResponse())
                     .ToList()
+            };
+
+            return Ok(response);
+        }
+
+        // Cadastra uma nova plataforma.
+        [HttpPost]
+        public async Task<IActionResult> Inserir(
+            [FromBody] InserirPlataformaRequestApiModel request)
+        {
+            var plataforma = request.ParaModel();
+
+            var idCriado = await _service.InserirAsync(plataforma);
+
+            var plataformaCriada = await _service.BuscarPorIdAsync(idCriado);
+
+            var response = new RetroGamesResponseApiModelT<ListarPlataformaResponseApiModel>
+            {
+                ResponseCode = ResponseCodes.SUCCESS,
+                Data = plataformaCriada!.ParaResponse()
+            };
+
+            return CreatedAtAction(
+                nameof(ListarPorId),
+                new { id = idCriado },
+                response
+            );
+        }
+
+        // Altera os dados de uma plataforma existente.
+        [HttpPut("{id}")]
+        public async Task<IActionResult> Alterar(
+            int id,
+            [FromBody] AlterarPlataformaRequestApiModel request)
+        {
+            var plataforma = request.ParaModel(id);
+
+            await _service.AlterarAsync(plataforma);
+
+            var response = new RetroGamesResponseApiModel
+            {
+                ResponseCode = ResponseCodes.SUCCESS
+            };
+
+            return Ok(response);
+        }
+
+        // Exclui uma plataforma pelo ID.
+        [HttpDelete("{id}")]
+        public async Task<IActionResult> Excluir(int id)
+        {
+            await _service.ExcluirAsync(id);
+
+            var response = new RetroGamesResponseApiModel
+            {
+                ResponseCode = ResponseCodes.SUCCESS
             };
 
             return Ok(response);
