@@ -1,7 +1,9 @@
 
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using RetroGames.Services;
 using RetroGames.WebApi.ApiModels;
+using RetroGames.WebApi.Configuration;
 using RetroGames.WebApi.Mappers;
 
 namespace RetroGames.WebApi.Controllers
@@ -19,6 +21,7 @@ namespace RetroGames.WebApi.Controllers
 
         // Lista os jogos com filtros e paginação.
         [HttpGet]
+        [AllowAnonymous]
         public async Task<IActionResult> Listar(
             [FromQuery] ListarJogoRequestApiModel request)
         {
@@ -26,6 +29,7 @@ namespace RetroGames.WebApi.Controllers
                 nome: request.Busca,
                 idPlataforma: request.IdPlataforma,
                 idGenero: request.IdGenero,
+                incluirInativos: request.IncluirInativos,
                 pagina: request.Pagina,
                 tamanhoPagina: request.TamanhoPagina);
 
@@ -56,6 +60,7 @@ namespace RetroGames.WebApi.Controllers
 
         // Busca um jogo pelo ID, incluindo seus detalhes.
         [HttpGet("{id}")]
+        [AllowAnonymous]
         public async Task<IActionResult> BuscarPorId(int id)
         {
             var jogo = await _service.BuscarPorIdAsync(id);
@@ -70,32 +75,28 @@ namespace RetroGames.WebApi.Controllers
             return Ok(response);
         }
 
-
         // Cadastra um novo jogo e seus gêneros associados.
         [HttpPost]
+        [Authorize(Policy = Politicas.Administrador)]
         public async Task<IActionResult> Inserir(
             [FromBody] InserirJogoRequestApiModel request)
         {
-            // Converte os dados recebidos pela API em um objeto Jogo.
             var jogo = request.ParaModel();
 
-            // Cadastra o jogo e seus gêneros, retornando o ID gerado.
             var idCriado = await _service.InserirAsync(
                 jogo,
                 request.IdsGeneros
             );
 
-            // Busca o jogo cadastrado para retornar seus dados completos.
             var jogoCriado = await _service.BuscarPorIdAsync(idCriado);
 
-            // Monta o envelope padrão de resposta da API.
-            var response = new RetroGamesResponseApiModelT<ListarPorIdJogoResponseApiModel>
-            {
-                ResponseCode = ResponseCodes.SUCCESS,
-                Data = jogoCriado.ParaDetalheResponse()
-            };
+            var response =
+                new RetroGamesResponseApiModelT<ListarPorIdJogoResponseApiModel>
+                {
+                    ResponseCode = ResponseCodes.SUCCESS,
+                    Data = jogoCriado.ParaDetalheResponse()
+                };
 
-            // Retorna HTTP 201 e informa a rota para consultar o jogo criado.
             return CreatedAtAction(
                 nameof(BuscarPorId),
                 new { id = idCriado },
@@ -105,21 +106,18 @@ namespace RetroGames.WebApi.Controllers
 
         // Altera os dados de um jogo e seus gêneros associados.
         [HttpPut("{id}")]
+        [Authorize(Policy = Politicas.Administrador)]
         public async Task<IActionResult> Alterar(
             int id,
             [FromBody] AlterarJogoRequestApiModel request)
         {
-            // Converte os dados recebidos em um objeto Jogo.
-            // O ID é obtido diretamente da rota.
             var jogo = request.ParaModel(id);
 
-            // Atualiza os dados do jogo e seus gêneros.
             await _service.AlterarAsync(
                 jogo,
                 request.IdsGeneros
             );
 
-            // Monta o envelope padrão de resposta da API.
             var response = new RetroGamesResponseApiModel
             {
                 ResponseCode = ResponseCodes.SUCCESS
@@ -130,12 +128,11 @@ namespace RetroGames.WebApi.Controllers
 
         // Desativa um jogo pelo ID, sem excluir seu registro do banco.
         [HttpDelete("{id}")]
+        [Authorize(Policy = Politicas.Administrador)]
         public async Task<IActionResult> Desativar(int id)
         {
-            // Solicita ao Service a desativação do jogo.
             await _service.DesativarAsync(id);
 
-            // Monta o envelope padrão de resposta da API.
             var response = new RetroGamesResponseApiModel
             {
                 ResponseCode = ResponseCodes.SUCCESS
@@ -143,6 +140,5 @@ namespace RetroGames.WebApi.Controllers
 
             return Ok(response);
         }
-
     }
 }

@@ -1,7 +1,9 @@
 
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using RetroGames.Services;
 using RetroGames.WebApi.ApiModels;
+using RetroGames.WebApi.Configuration;
 using RetroGames.WebApi.Mappers;
 
 namespace RetroGames.WebApi.Controllers
@@ -19,6 +21,7 @@ namespace RetroGames.WebApi.Controllers
 
         // Busca uma plataforma pelo ID.
         [HttpGet("{id}")]
+        [AllowAnonymous]
         public async Task<IActionResult> ListarPorId(int id)
         {
             var plataforma = await _service.BuscarPorIdAsync(id);
@@ -34,6 +37,7 @@ namespace RetroGames.WebApi.Controllers
 
         // Lista as plataformas e retorna o envelope padrão da API.
         [HttpGet]
+        [AllowAnonymous]
         public async Task<IActionResult> ObterTodos()
         {
             var plataformas = await _service.ListarAsync();
@@ -51,6 +55,7 @@ namespace RetroGames.WebApi.Controllers
 
         // Cadastra uma nova plataforma.
         [HttpPost]
+        [Authorize(Policy = Politicas.Administrador)]
         public async Task<IActionResult> Inserir(
             [FromBody] InserirPlataformaRequestApiModel request)
         {
@@ -75,6 +80,7 @@ namespace RetroGames.WebApi.Controllers
 
         // Altera os dados de uma plataforma existente.
         [HttpPut("{id}")]
+        [Authorize(Policy = Politicas.Administrador)]
         public async Task<IActionResult> Alterar(
             int id,
             [FromBody] AlterarPlataformaRequestApiModel request)
@@ -93,6 +99,7 @@ namespace RetroGames.WebApi.Controllers
 
         // Exclui uma plataforma pelo ID.
         [HttpDelete("{id}")]
+        [Authorize(Policy = Politicas.Administrador)]
         public async Task<IActionResult> Excluir(int id)
         {
             await _service.ExcluirAsync(id);

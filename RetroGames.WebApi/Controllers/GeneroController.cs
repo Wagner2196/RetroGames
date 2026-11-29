@@ -1,4 +1,5 @@
 
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using RetroGames.Services;
 using RetroGames.WebApi.ApiModels;
@@ -19,6 +20,7 @@ namespace RetroGames.WebApi.Controllers
 
         // Lista todos os gêneros.
         [HttpGet]
+        [AllowAnonymous]
         public async Task<IActionResult> ObterTodos()
         {
             var generos = await _service.ObterTodosAsync();
