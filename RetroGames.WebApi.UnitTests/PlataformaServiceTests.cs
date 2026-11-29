@@ -44,6 +44,7 @@ public class PlataformaServiceTests
         public IJogoGeneroRepository JogoGenero => null!;
         public IGeneroRepository Genero => null!;
         public ICondicaoJogoRepository CondicaoJogo => null!;
+        public IUsuarioRepository Usuario => null!;
 
         public FakeRepositorySet(IPlataformaRepository plataforma)
         {
@@ -176,5 +177,4 @@ public class FakePlataformaRepository : IPlataformaRepository
 
         return Task.CompletedTask;
     }
-
 }

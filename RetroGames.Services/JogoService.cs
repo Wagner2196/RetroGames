@@ -11,10 +11,16 @@ namespace RetroGames.Services
         // Recebe o conjunto de repositórios.
         private readonly IRepositorySet _repositorySet;
 
-        // O construtor recebe o IRepositorySet.
-        public JogoService(IRepositorySet repositorySet)
+        // Identifica o usuário e o perfil da sessão atual.
+        private readonly IUsuarioAtualService _usuarioAtualService;
+
+        // O construtor recebe as dependências necessárias.
+        public JogoService(
+            IRepositorySet repositorySet,
+            IUsuarioAtualService usuarioAtualService)
         {
             _repositorySet = repositorySet;
+            _usuarioAtualService = usuarioAtualService;
         }
 
         // Monta os detalhes dos jogos, incluindo plataforma,
@@ -89,6 +95,22 @@ namespace RetroGames.Services
             int pagina = 1,
             int tamanhoPagina = 10)
         {
+            // Verifica se o usuário atual é administrador.
+            var ehAdministrador = false;
+
+            try
+            {
+                ehAdministrador =
+                    _usuarioAtualService.ObterPerfilUsuario() == "Administrador";
+            }
+            catch (UnauthorizedAccessException)
+            {
+                // Usuários não autenticados podem consultar apenas jogos ativos.
+            }
+
+            // Somente administradores podem solicitar jogos inativos.
+            incluirInativos = incluirInativos && ehAdministrador;
+
             // Inicialmente, não aplicamos filtro por IDs de jogos.
             List<int>? idsJogos = null;
 
@@ -221,7 +243,7 @@ namespace RetroGames.Services
             return jogo.Id;
         }
 
-
+        // Altera os dados de um jogo e seus gêneros.
         public async Task AlterarAsync(Jogo jogo, List<int> idsGeneros)
         {
             // Verifica se o jogo existe.
@@ -231,7 +253,8 @@ namespace RetroGames.Services
                 throw new BusinessRuleException(BusinessErrors.JogoNaoEncontrado);
 
             // Verifica se a plataforma existe.
-            var plataforma = await _repositorySet.Plataforma.BuscarPorIdAsync(jogo.IdPlataforma);
+            var plataforma = await _repositorySet.Plataforma
+                .BuscarPorIdAsync(jogo.IdPlataforma);
 
             if (plataforma == null)
                 throw new BusinessRuleException(BusinessErrors.PlataformaInexistente);
@@ -281,6 +304,7 @@ namespace RetroGames.Services
             }
         }
 
+        // Desativa um jogo sem excluir seu registro.
         public async Task DesativarAsync(int id)
         {
             // Verifica se o jogo existe.
@@ -292,6 +316,5 @@ namespace RetroGames.Services
             // Desativa o jogo no banco de dados.
             await _repositorySet.Jogo.DesativarAsync(id);
         }
-
     }
 }

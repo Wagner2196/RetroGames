@@ -1,0 +1,52 @@
+:root {
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  color: #252331;
+  background: #f5f5f8;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  margin: 0;
+  background: #f5f5f8;
+}
+
+a {
+  text-decoration: none;
+}
+
+.marca-retrogames {
+  font-weight: 800;
+  letter-spacing: -0.04em;
+}
+
+.faixa-destaque {
+  background: linear-gradient(125deg, #241744, #56328b);
+  color: #fff;
+}
+
+.cartao-jogo {
+  transition: transform 160ms ease, box-shadow 160ms ease;
+}
+
+.cartao-jogo:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 0.75rem 1.5rem rgb(30 20 50 / 12%);
+}
+
+.texto-monoide {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}

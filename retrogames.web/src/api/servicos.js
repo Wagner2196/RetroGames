@@ -1,0 +1,35 @@
+import api from './api.js'
+
+// Cada função consulta um endpoint e devolve o conteúdo do envelope.
+export const jogoApi = {
+  async listar(filtros) {
+    const resposta = await api.get('/Jogo', { params: filtros })
+    return resposta.data.data
+  },
+
+  async buscarPorId(id) {
+    const resposta = await api.get(`/Jogo/${id}`)
+    return resposta.data.data
+  },
+}
+
+export const plataformaApi = {
+  async listar() {
+    const resposta = await api.get('/Plataforma')
+    return resposta.data.data
+  },
+}
+
+export const generoApi = {
+  async listar() {
+    const resposta = await api.get('/Genero')
+    return resposta.data.data
+  },
+}
+
+export const condicaoJogoApi = {
+  async listar() {
+    const resposta = await api.get('/CondicaoJogo')
+    return resposta.data.data
+  },
+}

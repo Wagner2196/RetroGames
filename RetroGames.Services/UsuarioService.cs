@@ -1,3 +1,4 @@
+
 using RetroGames.Model.Model;
 using RetroGames.Repository;
 
@@ -5,13 +6,14 @@ namespace RetroGames.Services
 {
     public class UsuarioService
     {
-        private readonly UsuarioRepository _repository;
+        private readonly IUsuarioRepository _repository;
 
-        public UsuarioService(UsuarioRepository repository)
+        public UsuarioService(IUsuarioRepository repository)
         {
             _repository = repository;
         }
 
+        // Lista todos os usuários cadastrados.
         public async Task<List<Usuario>> ObterTodosAsync()
         {
             return await _repository.ObterTodosAsync();
